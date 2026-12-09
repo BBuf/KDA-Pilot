@@ -59,9 +59,15 @@ task headline changed after the baseline moved.
 | `cutedsl_norm_scale_shift` | 1.3201x | Hunyuan 1.388-1.516x; JoyAI 1.477-1.495x |
 | `fuse_scale_shift` | 2.7499x | small broadcast rows 7.365-7.891x |
 | `group_norm_silu` | 2.3118x | small/mid C rows 1.369-4.982x; NC rows up to 3.648x |
-| `attention_concat_copy` | 1.30x | head-sliced copy 1.39-2.61x; 24 workloads bit-exact |
+| [`attention_concat_copy`](diffusion/kernels/b200_diffusion_attention_concat_copy__multi_model/docs/results.md) | 1.30× geomean over 7 production shapes | Head-sliced copy 1.39–2.61×. Plain concat 0.87–0.99×. All 24 correctness workloads bit-exact. |
 | `causal_conv3d_cat_pad` | 2.06x | production rows 1.60-2.45x; bitwise-exact B200 gate |
 | `residual_gate_add` | review | old eager geomean 2.19x is superseded; SGLang Triton-row follow-up is about 1.11x |
+
+### Where `attention_concat_copy` gains time
+
+[![Baseline and candidate latency on seven B200 production shapes. Three head-sliced copies improve, while the two plain concatenations and one slice plus concat take longer.](diffusion/kernels/b200_diffusion_attention_concat_copy__multi_model/docs/b200-production-times.png)](diffusion/kernels/b200_diffusion_attention_concat_copy__multi_model/docs/results.md)
+
+The recorded run gives each of the seven shapes equal weight in the 1.30× geometric mean. JoyAI’s long head-sliced copy falls from 74.456 to 28.528 µs. Its plain concat rises from 24.974 to 28.845 µs. The separate correctness gate compares all 24 workloads with an independent PyTorch oracle, including 17 regression cases. [Per-shape times and repeat runs](diffusion/kernels/b200_diffusion_attention_concat_copy__multi_model/docs/results.md) · [Benchmark protocol](diffusion/kernels/b200_diffusion_attention_concat_copy__multi_model/docs/benchmark_method.md) · [Exact shapes and layouts](diffusion/kernels/b200_diffusion_attention_concat_copy__multi_model/bench/workloads.json)
 
 ## KernelWiki-Guided Highlights
 
