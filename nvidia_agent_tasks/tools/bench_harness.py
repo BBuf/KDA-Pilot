@@ -411,7 +411,7 @@ def main() -> None:
                                 json.dump(report, open(args.json, "w"), indent=2)
                             return
                 else:
-                    got_kwargs = workload.clone_kwargs(kb)
+                    got_kwargs = workload.clone_kwargs(kc)
                     got = _result(cand_run(_op=o["op"], **got_kwargs), got_kwargs, out_names)
                     ok, detail = compare(mode, ref, got, built["payload"], op=o["op"], row=r)
                     if out_names and detail:
@@ -419,8 +419,8 @@ def main() -> None:
                             "s" if len(out_names) > 1 else "", ", ".join(out_names))
                     entry["correct"] = ok
                     entry["correctness_detail"] = detail
-                    if ok is False:
-                        entry["status"] = "REJECTED on correctness - no timing reported"
+                    if ok is not True:
+                        entry["status"] = "no passing correctness verdict - no timing reported"
                     else:
                         # A row excluded earlier can leave an illegal access in flight: it
                         # is asynchronous and sticky, so it surfaces here, inside a later
