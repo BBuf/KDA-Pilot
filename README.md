@@ -69,6 +69,8 @@ task headline changed after the baseline moved.
 
 The recorded run gives each of the seven shapes equal weight in the 1.30× geometric mean. JoyAI’s long head-sliced copy falls from 74.456 to 28.528 µs. Its plain concat rises from 24.974 to 28.845 µs. The separate correctness gate compares all 24 workloads with an independent PyTorch oracle, including 17 regression cases. [Per-shape times and repeat runs](diffusion/kernels/b200_diffusion_attention_concat_copy__multi_model/docs/results.md) · [Benchmark protocol](diffusion/kernels/b200_diffusion_attention_concat_copy__multi_model/docs/benchmark_method.md) · [Exact shapes and layouts](diffusion/kernels/b200_diffusion_attention_concat_copy__multi_model/bench/workloads.json)
 
+The GLM-4.7-Flash grouped-MLA experiment runs the community submission against a frozen kernel and a real TP1 server on B300. [Per-shape checks, serving trials and reproduction commands](nvidia_agent_tasks/glm47_flash__mla_decode_grouped/bench/recheck/README.md)
+
 ## KernelWiki-Guided Highlights
 
 | Kernel | KernelWiki / reference | Key techniques |

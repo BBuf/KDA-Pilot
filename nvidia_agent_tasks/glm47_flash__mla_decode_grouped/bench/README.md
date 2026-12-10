@@ -21,6 +21,8 @@ real captured tensors for a row whenever this task ships a payload that matches 
 
 Verified on 1x B300 with SGLang main @ 43226af: **1 of 1 ops produce a CUDA-graph-timed baseline**, over **15 of 15 workload rows**. Identity candidate (the baseline as its own candidate, --trials 5): every row gated correct, geomean 1.0054x - that is this task's measurement floor.
 
+The [B300 replay and real-serving comparison](recheck/README.md) covers the shared implementation from PRs #197 and #201.
+
 ## Dropping a candidate in
 
 ```bash
