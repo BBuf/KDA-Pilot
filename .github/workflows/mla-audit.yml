@@ -1,0 +1,17 @@
+name: Grouped MLA replay
+on:
+  push:
+    paths: ['nvidia_agent_tasks/glm47_flash__mla_decode_grouped/bench/recheck/**', '.github/workflows/mla-audit.yml']
+  pull_request:
+    paths: ['nvidia_agent_tasks/glm47_flash__mla_decode_grouped/bench/recheck/**', '.github/workflows/mla-audit.yml']
+permissions:
+  contents: read
+jobs:
+  archived-results:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: nvidia_agent_tasks/glm47_flash__mla_decode_grouped/bench/recheck
+          persist-credentials: false
+      - run: python3 nvidia_agent_tasks/glm47_flash__mla_decode_grouped/bench/recheck/audit.py
