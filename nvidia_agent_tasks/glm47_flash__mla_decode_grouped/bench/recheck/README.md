@@ -4,6 +4,19 @@
 
 On one B300 the submitted operator was **1.6291× faster** than the frozen baseline across 15 shapes. With real weights and the current-at-test SGLang server, the candidate **reduced output throughput in all twelve paired trials**. On this configuration the native serving path is preferable.
 
+## Recompute the comparison on a CPU
+
+Run `python3 audit.py` in this directory with Python 3.9 or newer. [The audit](audit.py) reads all 15 operator rows and 24 serving trials from the checked-in JSON. It verifies the per-arm medians and the geometric mean, checks greedy probes and pairs serving requests by launch order, input length and random seed. Changing the file order or shuffling trial rows preserves the comparison. A duplicate or missing seed fails the audit.
+
+For example, seed 1001 in the native-first, short-input run returned `64 × 128 = 8,192` tokens per arm. Dividing by each client wall time gives 1,581.29 and 1,539.36 output tokens/s. The paired change is −2.65%. Across both orders we divide the mean of the six candidate rates by the mean of the six native rates, then subtract one.
+
+| Input tokens | Native mean | Candidate mean | Range of paired changes | Equal batch digests across arms |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,569.18 | 1,526.29 | −2.89% to −2.54% | 6/6 |
+| 1,024 | 1,009.87 | 895.74 | −11.75% to −10.81% | 0/6 |
+
+The ranges show the observed minimum and maximum. For 1,024-token inputs the within-arm digest repeatability was also 0/3 in each arm. A batch digest identifies a mismatch anywhere in 8,192 tokens. Locating it would require per-request outputs.
+
 ## Frozen operator
 
 The reference loads the [captured grouped-MLA source](../../baseline/kernels/ops/attention/decode_attention.py) from [SGLang 43226af](https://github.com/sgl-project/sglang/commit/43226af8121f20de0e217bc5c344fe04e746397f) using the dependencies listed below. The two arms share the starting inputs. The submitted reconstruction derives three additional scalars (`_s1_launch_splits`, `_max_blocks`, `_max_chunk_blocks`) before timing. The output check now uses each arm's own reconstructed inputs and compares the tensor written to `o` at `rtol=0.01`, `atol=0.001`.
@@ -48,4 +61,5 @@ hf download zai-org/GLM-4.7-Flash \
     --revision 7dd20894a642a0aa287e9827cb1a1f7f91386b67 --local-dir ./glm
 bash "$task/bench/recheck/serving_ab.sh" ./glm results/forward baseline candidate
 bash "$task/bench/recheck/serving_ab.sh" ./glm results/reverse candidate baseline
+python "$task/bench/recheck/audit.py" results
 ```
